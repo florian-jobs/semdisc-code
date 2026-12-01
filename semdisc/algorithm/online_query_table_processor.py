@@ -1,3 +1,5 @@
+import pandas as pd
+
 from custom_lib import llm_interface
 from semdisc.algorithm import semantic_type_extractor
 from custom_lib import utils
@@ -90,7 +92,8 @@ def get_whole_query_row_find_count_by_equi_match(
     all_dataframes,
     all_simhashes,
     is_numeric_of_columns,
-    simhash_hyperplanes
+    simhash_hyperplanes,
+    tuple_match_threshold=1.0
 ):
 
     expanded_table_columns = utils.nested_dict()
@@ -122,12 +125,19 @@ def get_whole_query_row_find_count_by_equi_match(
     )
 
     query_row_count_in_joined_table = 0
+
     for query_row in rows_to_be_matched:
-        matched_count_in_joined_df = db.get_count_of_rows_with_matching_value_in_all_specified_columns(
-            df=full_joined_table, conditions=query_row
+        matches = (
+                full_joined_table[list(query_row.keys())]
+                == pd.Series(query_row)
         )
-        if matched_count_in_joined_df > 0:
-            query_row_count_in_joined_table+= 1
+
+        matches = matches.fillna(False)
+
+        tuple_similarity = matches.mean(axis=1)
+
+        if (tuple_similarity >= tuple_match_threshold).any():
+            query_row_count_in_joined_table += 1
 
     return query_row_count_in_joined_table
     

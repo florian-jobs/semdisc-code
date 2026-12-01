@@ -74,14 +74,15 @@ def calculate_true_join_cardinality(tables_ready_for_join, join_order, self_join
 
     return {"cardinality": cardinality, "time": time_taken, 'max_memory_usage': max_memory_usage}
 
-def perform_joins(tables_ready_for_join, join_order, sampling_size = None, self_join = False):
+def perform_joins(tables_ready_for_join, join_order, sampling_size = None, self_join = False, how = 'left'):
     """
     Perform a series of joins on tables as specified in join_order.
-    
+
     Args:
         tables_dict: Dictionary where keys are table names and values are DataFrames
         join_order: List of dictionaries specifying join operations
-        
+        how: 'left' (keep every row of the first table of the path) or 'inner' (the original SemDisc join)
+
     Returns:
         The final joined DataFrame
     """
@@ -120,7 +121,7 @@ def perform_joins(tables_ready_for_join, join_order, sampling_size = None, self_
             tables_ready_for_join[child_table],
             left_on=f"{parent_table}_{parent_col}",
             right_on=f"{child_table}_{child_col}",
-            how='inner'
+            how=how
         )
         if sampling_size is not None and len(final_result) > sampling_size:
             final_result = final_result.sample(sampling_size)

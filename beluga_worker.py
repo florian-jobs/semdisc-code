@@ -356,6 +356,7 @@ def find_join_orders(query, semantic_types):
             all_simhashes=all_simhashes,
             is_numeric_of_columns=is_numeric_of_columns,
             simhash_hyperplanes=simhash_hyperplanes,
+            tuple_match_threshold=0.5
         )
 
         enriched_best_join_orders.append({
