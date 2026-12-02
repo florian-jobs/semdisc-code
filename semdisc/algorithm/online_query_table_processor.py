@@ -234,8 +234,9 @@ def get_most_relevant_columns_based_on_search_index_and_example_value_match_coun
         column_simhash_indices,
         simhash_hyperplanes,
         is_column_numeric,
-        tables_without_path
-        ):
+        tables_without_path,
+        column_match_threshold=1.0,  # share of the examples a column must contain (SemDisc: all of them)
+):
     """
     Arguments:
     user_query = [
@@ -335,13 +336,8 @@ def get_most_relevant_columns_based_on_search_index_and_example_value_match_coun
             if top_column['example_match_count'] == 0:
                 continue
 
-            found_example_with_no_matches = False
-            for index_info in top_column['example_match_indices']:
-                if len(index_info['indices']) == 0:
-                    found_example_with_no_matches = True
-                    break
-
-            if found_example_with_no_matches:
+            # 1e-9: 3 of 5 must pass a threshold of 0.6 despite float rounding
+            if top_column['example_match_count'] / len(examples) < column_match_threshold - 1e-9:
                 continue
 
             filtered_query_columns.append(top_column)
